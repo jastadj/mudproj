@@ -59,6 +59,8 @@ private:
 
     // Clients
     static void doClientList(std::vector<std::string> args);
+    static void doClientClose(std::vector<std::string> args);
+    static void doClientCloseAll(std::vector<std::string> args);
 
 
 };

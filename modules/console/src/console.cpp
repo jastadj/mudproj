@@ -23,6 +23,8 @@ Console::Console():
 
     m_Commands.emplace_back(Command("client", "Client Menu"));
     m_Commands.back().sub_commands.emplace_back(Command("list", "List clients", &Console::doClientList, 0, 0));
+    m_Commands.back().sub_commands.emplace_back(Command("close", "Close client (usage: close <handle>)", &Console::doClientClose, 1, 1));
+    m_Commands.back().sub_commands.emplace_back(Command("closeall", "Close all clients", &Console::doClientCloseAll, 0, 0));
 
 }
 
@@ -41,6 +43,8 @@ Console* Console::getInstance()
 
 void Console::parseCommand(std::string cmd_str)
 {
+    MUD::getInstance();
+
     if (cmd_str.empty())
     {
         return;
@@ -215,13 +219,28 @@ void Console::doLS(std::vector<std::string> args)
     }
 }
 
+//////////
+// CLIENTS
+
 void Console::doClientList(std::vector<std::string> args)
 {
     std::vector<Client*> clients = MUD::getInstance()->getClients();
     std::cout << "Clients:" << std::endl;
     for (auto i = 0; i < clients.size(); i++)
     {
-        std::cout << i << ": " << clients[i]->getHandle() << ", port: " << clients[i]->getPort() << std::endl;
+        Client* client = clients[i];
+        std::cout << "id: " << client->getID() << " idle : " << client->getIdleSeconds() << "s" << " open : " << Tools::getYesNo(client->isOpen()) << std::endl;
     }
+    std::cout << "Total Clients: " << clients.size() << std::endl;
 }
 
+void Console::doClientClose(std::vector<std::string> args)
+{
+    int handle = Tools::toInt(args[0]);
+    bool result = MUD::getInstance()->closeClient(handle);
+}
+
+void Console::doClientCloseAll(std::vector<std::string> args)
+{
+    MUD::closeAllClients();
+}

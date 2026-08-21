@@ -28,6 +28,7 @@ target_link_libraries(${PROJ_NAME}
 	PRIVATE
 		logger
 		console
+		client
 )
 
 # Install

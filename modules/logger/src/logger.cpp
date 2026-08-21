@@ -66,8 +66,28 @@ void Logger::logMessage(LEVEL level, std::string msg)
         return;
     }
 
-    m_LogFile << getLevelString(level) << ": " << msg << std::endl;
+    std::stringstream oss;
+
+    // Get timestamp
+    std::chrono::system_clock::time_point ts = std::chrono::system_clock::now();
+    // Convert to time_t
+    std::time_t t = std::chrono::system_clock::to_time_t(m_LogStartTime);
+    std::tm tm = *std::localtime(&t);   // use std::gmtime for UTC            
+    
+    // Prefix timestamp and level
+    oss << std::put_time(&tm, "[%d/%m/%Y %H:%M:%S");
+    oss << std::setw(5) << std::setfill(' ') << getLevelString(level) << "]: ";
+    oss << msg << std::endl;
+
+    m_LogFile << oss.str();
     m_LogFile.flush();
 
-    std::cout << msg << std::endl;
+    if (level == LEVEL::L_ERROR)
+    {
+        std::cerr << oss.str();
+    }
+    else
+    {
+        std::cout << oss.str();
+    }
 }

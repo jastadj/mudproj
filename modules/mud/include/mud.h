@@ -12,17 +12,21 @@ class MUD
 {
 public:
     static MUD* getInstance();
-    bool start();
-    bool shutdown();
+    static bool start();
+    static bool shutdown();
+    static bool isInitialized();
 
-    bool parseConsoleCommand(std::string cmd);
+    static bool parseConsoleCommand(std::string cmd);
 
-    std::vector<Client*> getClients();
+    static std::vector<Client*> getClients();
+    static bool closeClient(int handle);
+    static void closeAllClients();
 
 private:
     MUD();
     ~MUD();
     static MUD* m_Instance;
+    bool m_Initialized;
     bool m_Shutdown;
     
     Server m_Server;

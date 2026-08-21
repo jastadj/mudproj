@@ -25,8 +25,12 @@ target_include_directories(${PROJ_NAME}
 target_link_libraries(${PROJ_NAME}
 	PUBLIC
 		Sockpp::sockpp-static
+		clientstate
 	PRIVATE
 		logger
+		tools
+		server
+		mud
 )
 
 # Install

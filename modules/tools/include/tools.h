@@ -12,6 +12,7 @@ namespace Tools
     std::string toUpper(std::string str);
     std::string removeSpaces(std::string str);
     std::string getYesNo(bool y);
+    std::string simplifyString(std::string str);
 
     // Data Types
     int toInt(std::string tstr);
@@ -23,6 +24,13 @@ namespace Tools
     std::string getFilename(std::string filepath);
     std::string getFileExtension(std::string filepath);
     std::string getFileDir(std::string filepath);
+
+    // Timestamps
+    const unsigned long long getUnixEpochTimestamp_s();
+    const unsigned long long getUnixEpochTimestamp_ms();
+    const unsigned long long getUnixEpochTimestamp_ns();
+    unsigned long long getUnixEpochTimestampFromDateTime_s(
+        unsigned int year, unsigned int month, unsigned int day, unsigned int h, unsigned int m, unsigned int s);
 }
 
 #endif

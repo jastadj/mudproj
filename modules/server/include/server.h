@@ -17,9 +17,12 @@ public:
     Server();
     ~Server();
     bool start();
+    bool shutdown();
     static std::string getSockppVersion();
 
     std::vector<Client*> getClients();
+    bool closeClient(int handle);
+    void closeAllClients();
 
 private:
     bool m_Shutdown;

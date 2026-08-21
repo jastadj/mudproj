@@ -7,20 +7,6 @@
 #include "logger.h"
 #include "client.h"
 
-void run_echo(sockpp::tcp_socket sock)
-{
-	ssize_t n;
-	char buf[512];
-
-	while ((n = sock.read(buf, sizeof(buf))) > 0)
-	{
-		std::cout << "socket: " << buf << std::endl;
-		sock.write_n(buf, n);
-	}
-
-	std::cout << "Connection closed from " << sock.peer_address() << std::endl;
-}
-
 Server::Server():
 	m_Shutdown(false)
 	, m_Port(23)
@@ -51,6 +37,23 @@ bool Server::start()
 	return true;
 }
 
+bool Server::shutdown()
+{
+	if (!m_Shutdown)
+	{
+		m_Shutdown = true;
+		// Close all clients
+		closeAllClients();
+		// Stop listening for new connections
+		m_TCPAcceptor->close();
+		m_ListenThread->join();
+		delete m_ListenThread;
+		m_ListenThread = nullptr;
+		return true;
+	}
+	return false;
+}
+
 std::string Server::getSockppVersion()
 {
 	return sockpp::SOCKPP_VERSION;
@@ -65,13 +68,60 @@ std::vector<Client*> Server::getClients()
 	return clients;
 }
 
+bool Server::closeClient(int handle)
+{
+	bool result = false;
+	m_ClientsMutex.lock();
+	for (int i = 0; i < (int)m_Clients.size(); i++)
+	{
+		Client* client = m_Clients[i];
+		if (client->getID() == handle)
+		{
+			delete client;
+			m_Clients.erase(m_Clients.begin() + i);
+			LOG_INFO("Closed client handle " << handle);
+			result = true;
+			break;
+		}
+	}
+	m_ClientsMutex.unlock();
+	if (!result)
+	{
+		LOG_ERROR("Unable to close client " << handle << ", could not find id.");
+	}
+	return result;
+}
+
+void Server::closeAllClients()
+{
+	int closed_count = 0;
+	std::vector<int> handles;
+
+	LOG_INFO("Closing all clients...");
+	m_ClientsMutex.lock();
+	for (auto& client : m_Clients)
+	{
+		handles.push_back(client->getID());
+	}
+	m_ClientsMutex.unlock();
+	
+	// Close each handle
+	for (auto& handle : handles)
+	{
+		if (closeClient(handle))
+		{
+			closed_count++;
+		}
+	}
+	LOG_INFO("Successfully closed " << closed_count << "/" << handles.size() << " clients.");
+}
+
 void Server::listenLoop()
 {
 	LOG_INFO("Awaiting connections on port " << m_Port << "...");
 	while (!m_Shutdown)
 	{
 		sockpp::inet_address peer;
-
 		// Accept a new client connection
 		sockpp::tcp_socket* sock = new sockpp::tcp_socket(m_TCPAcceptor->accept(&peer));
 		LOG_INFO("Received a connection request from " << peer << ", port " << peer.port());
@@ -97,6 +147,6 @@ void Server::listenLoop()
 
 Client* Server::createClient(sockpp::tcp_socket* sock)
 {
-	Client* newclient = new Client(sock);
+	Client* newclient = new Client(sock, this);
 	return newclient;
 }

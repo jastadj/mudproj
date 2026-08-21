@@ -12,8 +12,11 @@ int main(int argc, char* argv[])
         return 1;
     }
 
-    MUD* mud = MUD::getInstance();
-    mud->start();
+    if (!MUD::start())
+    {
+        LOG_ERROR("Unable to start MUD.");
+        return 2;
+    }
 
     bool quit = false;
     while (!quit)
@@ -33,11 +36,11 @@ int main(int argc, char* argv[])
         }
         else
         {
-            mud->parseConsoleCommand(buf);
+            MUD::parseConsoleCommand(buf);
         }
     }
 
-    mud->shutdown();
+    MUD::shutdown();
 
     return 0;
 }

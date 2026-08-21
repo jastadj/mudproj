@@ -115,6 +115,21 @@ std::string Tools::getYesNo(bool y)
 	return (y ? "Yes" : "No");
 }
 
+std::string Tools::simplifyString(std::string str)
+{
+	std::string result;
+	result.reserve(str.size());
+	for (unsigned char c : str)
+	{
+		// printable ascii characters
+		if (c >= 0x20 && c <= 0x7e)
+		{
+			result.push_back(c);
+		}
+	}
+	return result;
+}
+
 int Tools::toInt(std::string str)
 {
 	int val = 0;
@@ -193,4 +208,76 @@ std::string Tools::getFileDir(std::string filepath)
 		return p.parent_path().string();
 	}
 	return "";
+}
+
+const unsigned long long Tools::getUnixEpochTimestamp_s()
+{
+	auto current_time = std::chrono::system_clock::now();
+	auto duration = current_time.time_since_epoch();
+	const unsigned long long epoch_time = std::chrono::duration_cast<std::chrono::seconds>(duration).count();
+	return epoch_time;
+}
+
+const unsigned long long Tools::getUnixEpochTimestamp_ms()
+{
+	auto current_time = std::chrono::system_clock::now();
+	auto duration = current_time.time_since_epoch();
+	const unsigned long long epoch_time = std::chrono::duration_cast<std::chrono::milliseconds>(duration).count();
+	return epoch_time;
+}
+
+const unsigned long long Tools::getUnixEpochTimestamp_ns()
+{
+	auto current_time = std::chrono::system_clock::now();
+	auto duration = current_time.time_since_epoch();
+	const unsigned long long epoch_time = std::chrono::duration_cast<std::chrono::nanoseconds>(duration).count();
+	return epoch_time;
+}
+
+// Returns Unix epoch timestamp (seconds since 1970-01-01 00:00:00 UTC)
+// for the given UTC date/time. Assumes valid input (no range checking).
+unsigned long long Tools::getUnixEpochTimestampFromDateTime_s(
+	unsigned int year, unsigned int month, unsigned int day, unsigned int h, unsigned int m, unsigned int s)
+{
+	// Valid?
+	if (year < 1970 || month < 1 || month > 12 || day < 1 || day > 31 || h >= 24 || m >= 60 || s >= 60)
+	{
+		return 0;
+	}
+
+	// Days from a non-leap year before each month (0-based month index)
+	static const unsigned int days_before_month[12] = {
+		0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334
+	};
+
+	// Number of days from 1970-01-01 to the start of the given year
+	auto is_leap = [](unsigned int y) {
+		return (y % 4 == 0 && y % 100 != 0) || (y % 400 == 0);
+	};
+
+	long long days = 0;
+
+	// Accumulate full years from 1970
+	for (unsigned int y = 1970; y < year; ++y) {
+		days += is_leap(y) ? 366 : 365;
+	}
+
+	// Add days from complete months in the current year
+	days += days_before_month[month - 1];
+
+	// Add leap day if after February in a leap year
+	if (month > 2 && is_leap(year)) {
+		++days;
+	}
+
+	// Add remaining days of the month (day is 1-based)
+	days += day - 1;
+
+	// Convert to seconds and add the time-of-day
+	unsigned long long seconds = static_cast<unsigned long long>(days) * 86400ULL
+		+ static_cast<unsigned long long>(h) * 3600ULL
+		+ static_cast<unsigned long long>(m) * 60ULL
+		+ static_cast<unsigned long long>(s);
+
+	return seconds;
 }
