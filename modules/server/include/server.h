@@ -6,6 +6,7 @@
 #include <thread>
 #include <vector>
 #include <mutex>
+#include <chrono>
 
 #include <sockpp/tcp_acceptor.h>
 
@@ -19,15 +20,19 @@ public:
     bool start();
     bool shutdown();
     static std::string getSockppVersion();
+    std::size_t getUptime_s();
 
+    int getClientCount();
     std::vector<Client*> getClients();
     bool closeClient(int handle);
     void closeAllClients();
+    void updateClients();
 
 private:
     bool m_Shutdown;
     int m_Port;
     sockpp::tcp_acceptor* m_TCPAcceptor;
+    std::chrono::system_clock::time_point m_StartTime;
 
     // Listen for incoming connections
     std::thread* m_ListenThread;

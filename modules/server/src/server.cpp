@@ -12,6 +12,7 @@ Server::Server():
 	, m_Port(23)
 	, m_TCPAcceptor(nullptr)
 	, m_ListenThread(nullptr)
+	, m_StartTime(std::chrono::system_clock::now())
 {
 
 }
@@ -57,6 +58,20 @@ bool Server::shutdown()
 std::string Server::getSockppVersion()
 {
 	return sockpp::SOCKPP_VERSION;
+}
+
+std::size_t Server::getUptime_s()
+{
+	return (std::size_t)((std::chrono::system_clock::now() - m_StartTime).count() * 1e-7);
+}
+
+int Server::getClientCount()
+{
+	int ccount = 0;
+	m_ClientsMutex.lock();
+	ccount = (int)m_Clients.size();
+	m_ClientsMutex.unlock();
+	return ccount;
 }
 
 std::vector<Client*> Server::getClients()
@@ -116,6 +131,22 @@ void Server::closeAllClients()
 	LOG_INFO("Successfully closed " << closed_count << "/" << handles.size() << " clients.");
 }
 
+void Server::updateClients()
+{
+	// Cleanup any disconnected clients
+	m_ClientsMutex.lock();
+	for (int i = m_Clients.size() - 1; i >= 0; i--)
+	{
+		Client* client = m_Clients[i];
+		if (!client->isOpen())
+		{
+			delete client;
+			m_Clients.erase(m_Clients.begin() + i);
+		}
+	}
+	m_ClientsMutex.unlock();
+}
+
 void Server::listenLoop()
 {
 	LOG_INFO("Awaiting connections on port " << m_Port << "...");
@@ -136,6 +167,8 @@ void Server::listenLoop()
 			Client* newclient = createClient(sock);
 			if (newclient)
 			{
+				updateClients();
+
 				m_ClientsMutex.lock();
 				m_Clients.push_back(newclient);
 				m_ClientsMutex.unlock();

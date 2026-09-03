@@ -12,6 +12,7 @@ namespace Tools
     std::string toUpper(std::string str);
     std::string removeSpaces(std::string str);
     std::string getYesNo(bool y);
+    bool isYes(std::string s);
     std::string simplifyString(std::string str);
 
     // Data Types

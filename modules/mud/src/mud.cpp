@@ -5,6 +5,7 @@
 #include "logger.h"
 #include "console.h"
 #include "client.h"
+#include "serializer.h"
 
 MUD* MUD::m_Instance = nullptr;
 
@@ -31,6 +32,15 @@ MUD* MUD::getInstance()
 bool MUD::start()
 {
     LOG_INFO("Starting MUD.");
+
+    // Load Data
+    const std::string mudfile("mud.json");
+    if (Serializer::load(mudfile))
+    {
+        LOG_INFO("Loaded data from '" << mudfile << "'.");
+    }
+
+    // Start Server
     if (!getInstance()->m_Server.start())
     {
         LOG_ERROR("Error starting server.");
@@ -61,10 +71,38 @@ bool MUD::isInitialized()
     return false;
 }
 
+std::size_t MUD::getUptime_s()
+{
+    if (m_Instance)
+    {
+        return m_Instance->m_Server.getUptime_s();
+    }
+    return 0;
+}
+
 bool MUD::parseConsoleCommand(std::string cmd)
 {
-    Console::getInstance()->parseCommand(cmd);
+    Console::getInstance()->parse(cmd);
     return false;
+}
+
+bool MUD::save(std::string filename)
+{
+    return Serializer::save(filename);
+}
+
+int MUD::getUserCount()
+{
+    return User::getUserCount();
+}
+
+int MUD::getClientCount()
+{
+    if (m_Instance)
+    {
+        return m_Instance->m_Server.getClientCount();
+    }
+    return 0;
 }
 
 std::vector<Client*> MUD::getClients()

@@ -29,6 +29,8 @@ target_link_libraries(${PROJ_NAME}
 		logger
 		console
 		client
+		user
+		serializer
 )
 
 # Install

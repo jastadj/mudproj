@@ -15,6 +15,9 @@ set(sockpp_DIR "${sockpp_install_dir}/lib/cmake/sockpp")
 find_package(sockpp REQUIRED)
 include_directories(${sockpp_install_dir}/include)
 
+# JSON
+include_directories(${CMAKE_SOURCE_DIR}/thirdparty/json-3.12.0/single_include)
+
 # MODULES
 add_subdirectory(modules)
 

@@ -26,6 +26,8 @@ target_link_libraries(${PROJ_NAME}
 	PUBLIC
 		Sockpp::sockpp-static
 		clientstate
+		clientdata
+		user
 	PRIVATE
 		logger
 		tools

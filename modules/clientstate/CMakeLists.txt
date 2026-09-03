@@ -5,6 +5,7 @@ set(PROJ_NAMESPACE ${PROJ_NAME})
 set(PROJ_SOURCE
 	src/clientio.cpp
 	src/welcome.cpp
+	src/mainstate.cpp
 )
 
 set(PROJ_HEADERS
@@ -14,6 +15,7 @@ set(PROJ_PUBLIC_HEADERS
 	include/clientstate.h
 	include/clientio.h
 	include/welcome.h
+	include/mainstate.h
 )
 
 add_library(${PROJ_NAME} STATIC ${PROJ_SOURCE} ${PROJ_HEADERS} ${PROJ_PUBLIC_HEADERS})
@@ -33,6 +35,9 @@ target_link_libraries(${PROJ_NAME}
 		tools
 		client
 		mud
+		user
+		tools
+		command
 )
 
 # Install

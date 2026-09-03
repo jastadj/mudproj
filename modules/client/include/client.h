@@ -9,8 +9,11 @@
 #include <sockpp/tcp_socket.h>
 
 #include "clientstate.h"
+#include "clientdata.h"
+#include "user.h"
 
 class Server;
+class User;
 
 class Client
 {
@@ -19,6 +22,9 @@ public:
     ~Client();
 
     int getID();
+
+    ClientData m_Data;
+    const User* m_User;
 
     bool isOpen();
     bool close();

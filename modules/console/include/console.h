@@ -13,7 +13,7 @@ class Console
 public:
     static Console* getInstance();
 
-    void parseCommand(std::string cmd_str);
+    void parse(std::string cmd_str);
 
 private:
     // Singleton
@@ -57,10 +57,16 @@ private:
     // General
     static void doLS(std::vector<std::string> args);
 
+    // MUD
+    static void doMUDShow(std::vector<std::string> args);
+    static void doMUDSave(std::vector<std::string> args);
+
     // Clients
     static void doClientList(std::vector<std::string> args);
     static void doClientClose(std::vector<std::string> args);
     static void doClientCloseAll(std::vector<std::string> args);
+
+
 
 
 };

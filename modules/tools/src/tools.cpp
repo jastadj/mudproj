@@ -115,6 +115,12 @@ std::string Tools::getYesNo(bool y)
 	return (y ? "Yes" : "No");
 }
 
+bool Tools::isYes(std::string s)
+{
+	s = toLower(s);
+	return (s == "y" || s == "yes");
+}
+
 std::string Tools::simplifyString(std::string str)
 {
 	std::string result;

@@ -9,7 +9,8 @@
 #include "clientio.h"
 
 Client::Client(sockpp::tcp_socket* sock, Server* server):
-    m_Shutdown(false)
+    m_User(nullptr)
+    , m_Shutdown(false)
     , m_Socket(sock)
     , m_Server(server)
     , m_ListenThread(nullptr)
@@ -133,6 +134,10 @@ void Client::listenLoop()
             memset(buf, '\0', sizeof(buf));
         }
         std::cout << "Connection closed from " << m_Socket->peer_address() << std::endl;
+        if (m_Socket->is_open())
+        {
+            bool result = m_Socket->close();
+        }
     }
 }
 
@@ -161,7 +166,14 @@ void Client::commandProcessor()
 
         // Process the command
         ClientIO::doClientInput(this, cmd);
-
+        // Capture last command
+        m_Data.command_history.push_back(cmd);
+        while (m_Data.command_history.size() > MAX_COMMAND_HISTORY)
+        {
+            m_Data.command_history.erase(m_Data.command_history.begin());
+        }
+        // Print State Output
+        ClientIO::doClientOutput(this);
         // Done
         m_CommandProcessorReady = false;
     }

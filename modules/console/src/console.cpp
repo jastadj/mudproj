@@ -21,6 +21,12 @@ Console::Console():
     m_Commands.emplace_back(Command("quit", "Quit", Console::doQuit));
     m_Commands.emplace_back(Command("ls", "List files in PWD", Console::doLS));
 
+    // MUD
+    m_Commands.emplace_back(Command("mud", "MUD Menu"));
+    m_Commands.back().sub_commands.emplace_back(Command("show", "Show MUD Info", &Console::doMUDShow, 0, 0));
+    m_Commands.back().sub_commands.emplace_back(Command("save", "Save Server Data", &Console::doMUDSave, 0, 0));
+
+    // CLIENTS
     m_Commands.emplace_back(Command("client", "Client Menu"));
     m_Commands.back().sub_commands.emplace_back(Command("list", "List clients", &Console::doClientList, 0, 0));
     m_Commands.back().sub_commands.emplace_back(Command("close", "Close client (usage: close <handle>)", &Console::doClientClose, 1, 1));
@@ -41,7 +47,7 @@ Console* Console::getInstance()
     return m_Instance;
 }
 
-void Console::parseCommand(std::string cmd_str)
+void Console::parse(std::string cmd_str)
 {
     MUD::getInstance();
 
@@ -210,13 +216,45 @@ void Console::showMenu(Command* cmd)
 
 // Built-In Dummy Commands
 void Console::doHelp(std::vector<std::string> args) {};
-void Console::doQuit(std::vector<std::string> args) {}
+void Console::doQuit(std::vector<std::string> args)
+{
+    doMUDSave(args);
+}
 void Console::doLS(std::vector<std::string> args)
 {
     for (auto& file : Tools::getFilesAtPath("."))
     {
         std::cout << file << std::endl;
     }
+}
+
+//////
+// MUD
+
+void Console::doMUDShow(std::vector<std::string> args)
+{
+    std::vector<Client*> clients = MUD::getInstance()->getClients();
+
+    std::cout << "MUD Info:" << std::endl;
+    std::cout << "=========" << std::endl;
+    std::cout << "Uptime.: " << MUD::getUptime_s() << " seconds" << std::endl;
+    std::cout << "Users..: " << MUD::getUserCount() << std::endl;
+    std::cout << "Clients: " << std::endl;
+    for (auto i = 0; i < clients.size(); i++)
+    {
+        Client* client = clients[i];
+        const User* user = client->m_User;
+        std::cout << "    " << (user != nullptr ? user->getUsername() : "<null>") << std::endl;
+    }
+    std::cout << "Total Clients: " << clients.size() << std::endl;
+}
+
+void Console::doMUDSave(std::vector<std::string> args)
+{
+    const std::string mudfile = "mud.json";
+    std::cout << "Saving MUD to '" << mudfile << "'..." << std::endl;
+    bool result = MUD::save(mudfile);
+    std::cout << "Save " << (result ? "successful" : "failed") << "." << std::endl;
 }
 
 //////////
@@ -229,7 +267,15 @@ void Console::doClientList(std::vector<std::string> args)
     for (auto i = 0; i < clients.size(); i++)
     {
         Client* client = clients[i];
-        std::cout << "id: " << client->getID() << " idle : " << client->getIdleSeconds() << "s" << " open : " << Tools::getYesNo(client->isOpen()) << std::endl;
+        const User* user = client->m_User;
+        std::stringstream oss;
+        oss << "id: " << client->getID();
+        oss << " idle: " << client->getIdleSeconds() << "s";
+        oss << " open: " << Tools::getYesNo(client->isOpen());
+        oss << " user: " << (user != nullptr ? user->getUsername() : "<null>");
+        oss << " state: " << (int)client->getState();
+        oss << std::endl;
+        std::cout << oss.str();
     }
     std::cout << "Total Clients: " << clients.size() << std::endl;
 }
