@@ -10,6 +10,7 @@ std::vector<User> User::m_Users = std::vector<User>();
 User::User(std::string username, std::string password):
     m_Username(username)
     , m_Password(password)
+    , m_CreationEpoch_s(0)
 {
 
 }
@@ -32,19 +33,19 @@ bool User::exists(std::string username)
     return result;
 }
 
-bool User::createUser(std::string username, std::string password)
+const User* User::addUser(std::string username, std::string password)
 {
+    User* user = nullptr;
     username = Tools::toLower(username);
-    bool result = false;
     if (!exists(username) && validUsername(username) && validPassword(password))
     {
         m_UsersMutex.lock();
         m_Users.emplace_back(User(username, password));
+        user = &m_Users.back();
         m_UsersMutex.unlock();
-        result = true;
-        LOG_INFO("Created new user '" << username << "'.");
+        LOG_INFO("Added user '" << username << "'.");
     }
-    return result;
+    return user;
 }
 
 int User::getUserCount()
@@ -110,4 +111,9 @@ std::string User::getUsername() const
 bool User::validCredential(std::string password) const
 {
     return (password == m_Password);
+}
+
+unsigned long long User::getCreationEpoch_s() const
+{
+    return m_CreationEpoch_s;
 }

@@ -18,13 +18,18 @@ Console::Console():
     m_IOSState.copyfmt(std::cout);
 
     m_Commands.emplace_back(Command("help", "Show help", Console::doHelp, 0, -1));
+    m_Commands.emplace_back(Command("save", "Save Data", &Console::doSave, 0, 0));
     m_Commands.emplace_back(Command("quit", "Quit", Console::doQuit));
     m_Commands.emplace_back(Command("ls", "List files in PWD", Console::doLS));
 
     // MUD
     m_Commands.emplace_back(Command("mud", "MUD Menu"));
     m_Commands.back().sub_commands.emplace_back(Command("show", "Show MUD Info", &Console::doMUDShow, 0, 0));
-    m_Commands.back().sub_commands.emplace_back(Command("save", "Save Server Data", &Console::doMUDSave, 0, 0));
+
+    // USERS
+    m_Commands.emplace_back(Command("user", "User Menu"));
+    m_Commands.back().sub_commands.emplace_back(Command("list", "List user accounts", &Console::doUserList, 0, 0));
+    m_Commands.back().sub_commands.emplace_back(Command("show", "Show user info (usage: show <username>)", &Console::doUserShow, 1, 1));
 
     // CLIENTS
     m_Commands.emplace_back(Command("client", "Client Menu"));
@@ -216,9 +221,16 @@ void Console::showMenu(Command* cmd)
 
 // Built-In Dummy Commands
 void Console::doHelp(std::vector<std::string> args) {};
+void Console::doSave(std::vector<std::string> args)
+{
+    const std::string mudfile = "mud.json";
+    std::cout << "Saving MUD to '" << mudfile << "'..." << std::endl;
+    bool result = MUD::save(mudfile);
+    std::cout << "Save " << (result ? "successful" : "failed") << "." << std::endl;
+}
 void Console::doQuit(std::vector<std::string> args)
 {
-    doMUDSave(args);
+    doSave(args);
 }
 void Console::doLS(std::vector<std::string> args)
 {
@@ -237,24 +249,48 @@ void Console::doMUDShow(std::vector<std::string> args)
 
     std::cout << "MUD Info:" << std::endl;
     std::cout << "=========" << std::endl;
-    std::cout << "Uptime.: " << MUD::getUptime_s() << " seconds" << std::endl;
-    std::cout << "Users..: " << MUD::getUserCount() << std::endl;
-    std::cout << "Clients: " << std::endl;
+    std::cout << "Uptime...........: " << MUD::getUptime_s() << " seconds" << std::endl;
+    std::cout << "User Accounts....: " << MUD::getUserCount() << std::endl;
+    std::cout << "Connected Clients: " << clients.size() << std::endl;
     for (auto i = 0; i < clients.size(); i++)
     {
         Client* client = clients[i];
         const User* user = client->m_User;
         std::cout << "    " << (user != nullptr ? user->getUsername() : "<null>") << std::endl;
     }
-    std::cout << "Total Clients: " << clients.size() << std::endl;
 }
 
-void Console::doMUDSave(std::vector<std::string> args)
+void Console::doUserList(std::vector<std::string> args)
 {
-    const std::string mudfile = "mud.json";
-    std::cout << "Saving MUD to '" << mudfile << "'..." << std::endl;
-    bool result = MUD::save(mudfile);
-    std::cout << "Save " << (result ? "successful" : "failed") << "." << std::endl;
+    std::stringstream oss;
+    oss << "Users:" << std::endl;
+    for (int i = 0; i < User::getUserCount(); i++)
+    {
+        const User* user = User::getUser(i);
+        oss << "    " << user->getUsername() << std::endl;
+    }
+    oss << User::getUserCount() << " total user(s)." << std::endl;
+    std::cout << oss.str();
+
+}
+
+void Console::doUserShow(std::vector<std::string> args)
+{
+    std::stringstream oss;
+    std::string username = args[0];
+    const User* user = User::getUser(username);
+    if (user)
+    {
+        oss << "Username..: " << user->getUsername() << std::endl;
+        oss << "Created On: " << user->getCreationEpoch_s();
+        oss << " (" << Tools::getDateStringFromUnixEpochTimestamp_s(user->getCreationEpoch_s());
+        oss << " " << Tools::getTimeStringFromUnixEpochTimestamp_s(user->getCreationEpoch_s()) << ")" << std::endl;
+    }
+    else
+    {
+        oss << "User not found." << std::endl;
+    }
+    std::cout << oss.str();
 }
 
 //////////

@@ -23,6 +23,7 @@ bool Serializer::save(std::string filename)
         nlohmann::json ujson;
         ujson["username"] = user.m_Username;
         ujson["password"] = user.m_Password;
+        ujson["created_epoch_s"] = user.m_CreationEpoch_s;
         users.emplace_back(ujson);
     }
     User::m_UsersMutex.unlock();
@@ -90,6 +91,11 @@ bool Serializer::load(std::string filename)
             if (juser.contains("username") && juser["username"].is_string() && juser.contains("password") && juser["password"].is_string())
             {
                 User newuser(juser["username"], juser["password"]);
+                if (juser.contains("created_epoch_s") && juser["created_epoch_s"].is_number_unsigned())
+                {
+                    newuser.m_CreationEpoch_s = juser["created_epoch_s"];
+                }
+                // Done
                 User::m_Users.emplace_back(newuser);
             }
             

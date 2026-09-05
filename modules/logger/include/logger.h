@@ -24,6 +24,8 @@ public:
 
     static bool init();
     static void logMessage(Logger::LEVEL level, std::string msg);
+
+    static std::string getTimestampString(std::chrono::system_clock::time_point& tp);
     
     Logger() = delete;
 private:

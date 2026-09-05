@@ -6,6 +6,7 @@
 #include "user.h"
 #include "tools.h"
 #include "logger.h"
+#include "mud.h"
 
 bool Welcome::doClientOutput(Client* client)
 {
@@ -128,12 +129,12 @@ bool Welcome::doClientInput(Client* client, std::string s)
                 bool result = false;
                 if (client->m_Data.command_history.size() >= 3)
                 {
-                    // If password confirmed
+                    // If password confirmed, create new user
                     if (client->m_Data.command_history[client->m_Data.command_history.size() - 1] == s)
                     {
                         std::string uname = client->m_Data.command_history[client->m_Data.command_history.size() - 3];
-                        uname = Tools::toLower(uname);
-                        if (User::createUser(uname, s))
+                        result = MUD::createNewUser(uname, s);
+                        if (result)
                         {
                             const User* newuser = User::getUser(uname);
                             if (newuser)

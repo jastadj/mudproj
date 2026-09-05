@@ -48,11 +48,8 @@ bool Logger::init()
         {
             // Capture the Log Start Time
             m_LogStartTime = std::chrono::system_clock::now();
-            // Convert to time_t
-            std::time_t t = std::chrono::system_clock::to_time_t(m_LogStartTime);
-            std::tm tm = *std::localtime(&t);   // use std::gmtime for UTC            
             // Log head
-            m_LogFile << "MUD Log " << " " << std::put_time(&tm, "-- %d-%m-%Y %H:%M:%S --") << std::endl;
+            m_LogFile << "MUD Log " << " [" << getTimestampString(m_LogStartTime) << "]" << std::endl;
             result = true;
         }
     }
@@ -75,7 +72,7 @@ void Logger::logMessage(LEVEL level, std::string msg)
     std::tm tm = *std::localtime(&t);   // use std::gmtime for UTC            
     
     // Prefix timestamp and level
-    oss << std::put_time(&tm, "[%d/%m/%Y %H:%M:%S");
+    oss << "[" << getTimestampString(ts) << "]";
     oss << " " << std::setw(5) << std::setfill(' ') << getLevelString(level) << "]: ";
     oss << msg << std::endl;
 
@@ -90,4 +87,15 @@ void Logger::logMessage(LEVEL level, std::string msg)
     {
         std::cout << oss.str();
     }
+}
+
+std::string Logger::getTimestampString(std::chrono::system_clock::time_point& tp)
+{
+    // Convert to time_t
+    std::time_t t = std::chrono::system_clock::to_time_t(tp);
+    std::tm tm = *std::localtime(&t);   // use std::gmtime for UTC            
+    // Convert to string
+    std::stringstream oss;
+    oss << std::put_time(&tm, "%Y-%m-%d %H:%M:%S");
+    return oss.str();
 }

@@ -6,7 +6,7 @@
 #include "user.h"
 #include "tools.h"
 #include "logger.h"
-#include "command.h"
+#include "commandparser.h"
 
 using namespace Main;
 

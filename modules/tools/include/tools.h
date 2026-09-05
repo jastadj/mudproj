@@ -28,6 +28,8 @@ namespace Tools
 
     // Timestamps
     const unsigned long long getUnixEpochTimestamp_s();
+    std::string getDateStringFromUnixEpochTimestamp_s(unsigned long long epoch_s);
+    std::string getTimeStringFromUnixEpochTimestamp_s(unsigned long long epoch_s);
     const unsigned long long getUnixEpochTimestamp_ms();
     const unsigned long long getUnixEpochTimestamp_ns();
     unsigned long long getUnixEpochTimestampFromDateTime_s(

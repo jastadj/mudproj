@@ -1,6 +1,7 @@
 #include "tools.h"
 
 #include <filesystem>
+#include <sstream>
 
 using namespace Tools;
 
@@ -224,6 +225,28 @@ const unsigned long long Tools::getUnixEpochTimestamp_s()
 	return epoch_time;
 }
 
+std::string Tools::getDateStringFromUnixEpochTimestamp_s(unsigned long long epoch_s)
+{
+	// Convert to time_t
+	std::time_t t = static_cast<std::time_t>(epoch_s);
+	std::tm tm = *std::localtime(&t);   // use std::gmtime for UTC            
+	// Convert to string
+	std::stringstream oss;
+	oss << std::put_time(&tm, "%Y-%m-%d");
+	return oss.str();
+}
+
+std::string Tools::getTimeStringFromUnixEpochTimestamp_s(unsigned long long epoch_s)
+{
+	// Convert to time_t
+	std::time_t t = static_cast<std::time_t>(epoch_s);
+	std::tm tm = *std::localtime(&t);   // use std::gmtime for UTC            
+	// Convert to string
+	std::stringstream oss;
+	oss << std::put_time(&tm, "%H:%M:%S");
+	return oss.str();
+}
+
 const unsigned long long Tools::getUnixEpochTimestamp_ms()
 {
 	auto current_time = std::chrono::system_clock::now();
@@ -287,3 +310,4 @@ unsigned long long Tools::getUnixEpochTimestampFromDateTime_s(
 
 	return seconds;
 }
+

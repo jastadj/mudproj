@@ -31,6 +31,7 @@ target_link_libraries(${PROJ_NAME}
 		client
 		user
 		serializer
+		tools
 )
 
 # Install

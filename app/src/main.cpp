@@ -30,13 +30,11 @@ int main(int argc, char* argv[])
             continue;
         }
 
+        MUD::parseConsoleCommand(buf);
+
         if (buf == "quit")
         {
             quit = true;
-        }
-        else
-        {
-            MUD::parseConsoleCommand(buf);
         }
     }
 

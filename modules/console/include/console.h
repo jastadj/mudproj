@@ -56,10 +56,15 @@ private:
 
     // General
     static void doLS(std::vector<std::string> args);
+    static void doSave(std::vector<std::string> args);
 
     // MUD
     static void doMUDShow(std::vector<std::string> args);
-    static void doMUDSave(std::vector<std::string> args);
+    
+
+    // Users
+    static void doUserList(std::vector<std::string> args);
+    static void doUserShow(std::vector<std::string> args);
 
     // Clients
     static void doClientList(std::vector<std::string> args);

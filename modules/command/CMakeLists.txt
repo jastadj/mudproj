@@ -3,14 +3,16 @@ set(PROJ_NAMESPACE ${PROJ_NAME})
 
 # Project Source
 set(PROJ_SOURCE
-	src/command.cpp
+	src/commandparser.cpp
+	src/commcmds.cpp
 )
 
 set(PROJ_HEADERS
 )
 
 set(PROJ_PUBLIC_HEADERS
-	include/command.h
+	include/commandparser.h
+	include/commcmds.h
 )
 
 add_library(${PROJ_NAME} STATIC ${PROJ_SOURCE} ${PROJ_HEADERS} ${PROJ_PUBLIC_HEADERS})

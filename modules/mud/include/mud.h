@@ -7,6 +7,7 @@
 #include "server.h"
 
 class Client;
+class User;
 
 class MUD
 {
@@ -24,6 +25,7 @@ public:
 
     // Users
     static int getUserCount();
+    static const User* createNewUser(std::string username, std::string password);
 
 
     // Clients

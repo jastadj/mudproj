@@ -11,7 +11,7 @@ public:
     User(std::string username, std::string password);
 
     static bool exists(std::string username);
-    static bool createUser(std::string username, std::string password);
+    static const User* addUser(std::string username, std::string password);
     static int getUserCount();
     static const User* getUser(std::string username);
     static const User* getUser(std::size_t index);
@@ -22,6 +22,7 @@ public:
 
     std::string getUsername() const;
     bool validCredential(std::string password) const;
+    unsigned long long getCreationEpoch_s() const;
 
 private:
     static std::mutex m_UsersMutex;
@@ -29,8 +30,10 @@ private:
 
     std::string m_Username;
     std::string m_Password;
+    unsigned long long m_CreationEpoch_s;
 
     friend class Serializer;
+    friend class MUD;
 };
 
 #endif
